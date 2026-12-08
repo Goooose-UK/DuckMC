@@ -1,720 +1,603 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17191f">
-  <title>DuckMC</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script>
-
-  <style>
-    :root {
-      color-scheme: dark;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #17191f;
-      color: #f4f5f8;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      min-height: 100vh;
-      margin: 0;
-      padding: 22px;
-    }
-
-    main {
-      width: min(1120px, 100%);
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
-      gap: 20px;
-    }
-
-    .panel, .preview-panel {
-      border: 1px solid #383d49;
-      border-radius: 16px;
-      background: #22252d;
-    }
-
-    .panel { padding: 20px; }
-
-    h1 { margin: 0; font-size: 1.65rem; }
-
-    .intro, .hint {
-      color: #bfc4d0;
-      line-height: 1.45;
-    }
-
-    .intro { margin: 7px 0 18px; }
-    .hint { font-size: .87rem; }
-
-    label {
-      display: grid;
-      gap: 6px;
-      margin: 12px 0;
-      font-size: .93rem;
-    }
-
-    input, select, button {
-      width: 100%;
-      min-height: 40px;
-      padding: 9px 10px;
-      border: 1px solid #484e5c;
-      border-radius: 8px;
-      background: #17191f;
-      color: inherit;
-      font: inherit;
-    }
-
-    input[type="color"] { padding: 4px; }
-    input[type="checkbox"] { width: 17px; min-height: 17px; }
-
-    button {
-      border: 0;
-      background: #3d70eb;
-      cursor: pointer;
-      font-weight: 650;
-    }
-
-    button:hover { background: #5482f2; }
-    button.secondary { background: #414653; }
-    button.secondary:hover { background: #535a6a; }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .check {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .preview-panel {
-      min-height: 520px;
-      padding: 0;
-      overflow: hidden;
-      background: #343a49;
-    }
-
-    #viewer {
-      display: block;
-      width: 100%;
-      height: min(78vh, 720px);
-      min-height: 520px;
-    }
-
-    #status {
-      min-height: 1.4em;
-      margin-bottom: 0;
-      color: #cbd1df;
-      font-size: .9rem;
-    }
-
-    @media (max-width: 760px) {
-      body { padding: 12px; }
-      main { grid-template-columns: 1fr; }
-      .preview-panel { grid-row: 1; min-height: 380px; }
-      #viewer { min-height: 380px; height: 55vh; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DuckMC — Minecraft Avatar Maker</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #101622;
+    --panel: #1a2433;
+    --line: #34445b;
+    --text: #edf4ff;
+    --muted: #9db0c9;
+    --blue: #56b4ff;
+    --green: #83e0a3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    color: var(--text);
+    background: var(--page);
+    font: 15px/1.45 system-ui, sans-serif;
+  }
+  main { max-width: 1120px; margin: auto; }
+  h1 { margin: 0; font-size: 2rem; }
+  .sub { color: var(--muted); margin: 4px 0 22px; }
+  .layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  label { display: block; margin: 12px 0 5px; color: #d7e4f5; }
+  input, select, button {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #111a27;
+    color: var(--text);
+    font: inherit;
+  }
+  input[type="range"] { padding: 0; accent-color: var(--blue); }
+  input[type="checkbox"] { width: auto; }
+  input[type="color"] { height: 42px; padding: 4px; }
+  button {
+    margin-top: 10px;
+    border: 0;
+    background: var(--blue);
+    color: #061321;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  button.secondary { background: #2d3d53; color: var(--text); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .checkrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .checkrow label { margin: 0; }
+  .previewbox { display: flex; flex-direction: column; min-width: 0; }
+  .stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #172234;
+  }
+  .stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #threeD { display: none; }
+  .hint, #status { color: var(--muted); font-size: .9rem; }
+  #status { min-height: 1.4em; margin-top: 8px; }
+  .inline { display: flex; gap: 8px; }
+  .inline button { width: auto; min-width: 110px; }
+  .small { font-size: .82rem; color: var(--muted); }
+  @media (max-width: 800px) {
+    body { padding: 14px; }
+    .layout { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
-
 <body>
-  <main>
-    <section class="panel">
-      <h1>DuckMC</h1>
-      <p class="intro">Make a Minecraft avatar from a skin. Drag the preview to rotate it.</p>
+<main>
+  <h1>🦆 DuckMC</h1>
+  <p class="sub">Make a Minecraft avatar, then download it as a PNG.</p>
 
-      <label for="style">Avatar style</label>
+  <div class="layout">
+    <section class="panel">
+      <label for="name">Minecraft username / gamertag</label>
+      <div class="inline">
+        <input id="name" placeholder="Notch or Bedrock gamertag">
+        <button id="load" type="button">Load</button>
+      </div>
+
+      <label for="edition">Edition</label>
+      <select id="edition">
+        <option value="java">Java</option>
+        <option value="bedrock">Bedrock</option>
+      </select>
+
+      <label for="skinFile">Or upload a skin PNG</label>
+      <input id="skinFile" type="file" accept="image/png">
+
+      <label for="style">Style</label>
       <select id="style">
-        <option value="body">3D body</option>
-        <option value="bust">3D bust</option>
-        <option value="head">3D head</option>
-        <option value="livechibi">Minecraft Live-style chibi</option>
+        <option value="chibi">Minecraft Live-style chibi (2D)</option>
+        <option value="3d-body">3D body</option>
+        <option value="3d-bust">3D bust</option>
+        <option value="3d-head">3D head</option>
         <option value="flat">Flat face</option>
-        <option value="portrait">Bust portrait</option>
+        <option value="bust">Bust portrait</option>
         <option value="full">Full-body portrait</option>
         <option value="pixel">Pixel-art PFP</option>
-        <option value="drops">Drops</option>
+        <option value="drops">Drops style</option>
+      </select>
+
+      <label for="pose">Pose</label>
+      <select id="pose">
+        <option value="standing">Standing</option>
+        <option value="walking">Walking</option>
+        <option value="running">Running</option>
       </select>
 
       <div class="row">
-        <label for="username">Player name
-          <input id="username" placeholder="Username or gamertag" autocomplete="off">
-        </label>
-        <label for="edition">Edition
-          <select id="edition">
-            <option value="java">Java</option>
-            <option value="bedrock">Bedrock</option>
-          </select>
-        </label>
+        <div>
+          <label for="bg">Background</label>
+          <input id="bg" type="color" value="#62c7ed">
+        </div>
+        <div>
+          <label for="border">Outline</label>
+          <input id="border" type="color" value="#172334">
+        </div>
       </div>
 
-      <button id="fetchSkin" type="button">Fetch skin</button>
+      <label for="size">Figure size</label>
+      <input id="size" type="range" min="65" max="130" value="100">
 
-      <label for="skinFile">Upload a skin PNG (Java or Bedrock)
-        <input id="skinFile" type="file" accept="image/png">
-      </label>
-
-      <label for="groupFiles">Group photo: add more skin PNGs
-        <input id="groupFiles" type="file" accept="image/png" multiple>
-      </label>
+      <label for="light">3D lighting</label>
+      <input id="light" type="range" min="0.3" max="2" step="0.1" value="1">
 
       <div class="row">
-        <label for="groupLayout">Group layout
-          <select id="groupLayout">
-            <option value="row">Side by side</option>
-            <option value="grid">Grid</option>
-          </select>
-        </label>
-        <label for="pose">Pose
-          <select id="pose">
-            <option value="standing">Standing</option>
-            <option value="walking">Walking</option>
-            <option value="running">Running</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="row">
-        <label for="background">Background
-          <input id="background" type="color" value="#343a49">
-        </label>
-        <label for="figureSize">Figure size
-          <input id="figureSize" type="range" min="0.55" max="1.5" value="1" step="0.05">
-        </label>
-      </div>
-
-      <label class="check" for="showOverlay">
-        <input id="showOverlay" type="checkbox" checked>
-        Show hat / overlay layer
-      </label>
-
-      <div class="row">
-        <label for="lighting">Lighting
-          <input id="lighting" type="range" min="0.2" max="2" value="1" step="0.1">
-        </label>
-        <label for="borderWidth">Border width
-          <input id="borderWidth" type="range" min="0" max="24" value="0">
-        </label>
-      </div>
-
-      <div class="row">
-        <label for="borderColor">Border color
-          <input id="borderColor" type="color" value="#ffffff">
-        </label>
-        <label for="crop">Image crop
+        <div>
+          <label for="outlineWidth">Outline width</label>
+          <input id="outlineWidth" type="range" min="0" max="18" value="4">
+        </div>
+        <div>
+          <label for="crop">Crop</label>
           <select id="crop">
             <option value="square">Square</option>
             <option value="circle">Circle</option>
             <option value="rounded">Rounded</option>
           </select>
-        </label>
+        </div>
       </div>
 
-      <label class="check" for="flip">
+      <div class="checkrow">
+        <input id="overlay" type="checkbox" checked>
+        <label for="overlay">Show hat / overlay layer</label>
+      </div>
+      <div class="checkrow">
         <input id="flip" type="checkbox">
-        Flip downloaded image
-      </label>
+        <label for="flip">Flip character horizontally</label>
+      </div>
 
-      <label for="caption">Username or caption
-        <input id="caption" maxlength="40" placeholder="Optional caption">
-      </label>
+      <label for="caption">Optional caption</label>
+      <input id="caption" maxlength="40" placeholder="Your caption">
 
-      <label for="decorationFile">Add a decorative image
-        <input id="decorationFile" type="file" accept="image/*">
-      </label>
+      <label for="decoration">Decorative image (optional)</label>
+      <input id="decoration" type="file" accept="image/png,image/jpeg,image/webp">
+
+      <label for="groupFiles">Group photo: add skin PNGs</label>
+      <input id="groupFiles" type="file" accept="image/png" multiple>
+      <select id="groupLayout" aria-label="Group layout">
+        <option value="row">Group layout: row</option>
+        <option value="grid">Group layout: grid</option>
+      </select>
 
       <div class="row">
-        <label for="downloadSize">Download size
-          <select id="downloadSize">
-            <option value="128">128 × 128</option>
-            <option value="256">256 × 256</option>
-            <option value="512" selected>512 × 512</option>
-            <option value="1024">1024 × 1024</option>
+        <div>
+          <label for="exportSize">PNG size</label>
+          <select id="exportSize">
+            <option>128</option><option>256</option>
+            <option selected>512</option><option>1024</option>
           </select>
-        </label>
-        <label for="rotation">Preview rotation
-          <button id="rotation" class="secondary" type="button">Pause rotation</button>
-        </label>
+        </div>
+        <div>
+          <label for="rotation">2D rotation</label>
+          <input id="rotation" type="range" min="-25" max="25" value="0">
+        </div>
       </div>
 
       <button id="download" type="button">Download PNG</button>
-      <p id="status" role="status" aria-live="polite">
-        Upload a skin or fetch a player skin to begin.
-      </p>
-      <p class="hint">
-        Group photos use the current character plus the extra uploaded PNG skins.
-        Bedrock username lookup depends on the skin service; uploading a Bedrock PNG also works.
-      </p>
+      <button id="groupDownload" class="secondary" type="button">Download group photo</button>
+      <div id="status" role="status"></div>
+      <p class="small">Skins are handled in your browser after loading. The username lookup uses the MC Heads image API.</p>
     </section>
 
-    <section class="preview-panel" aria-label="3D character preview">
-      <canvas id="viewer"></canvas>
+    <section class="panel previewbox">
+      <div class="stage" id="stage">
+        <canvas id="art" width="640" height="640"></canvas>
+        <canvas id="threeD"></canvas>
+      </div>
+      <p class="hint">For 3D styles, drag the model to rotate it. The Live-style chibi is drawn in 2D.</p>
     </section>
-  </main>
+  </div>
+</main>
 
-  <script>
-    (() => {
-      const el = id => document.getElementById(id);
-      const canvas = el("viewer");
-      const status = el("status");
+<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const art = $("art");
+  const ctx = art.getContext("2d");
+  const threeCanvas = $("threeD");
+  const stage = $("stage");
+  let skinImage = null;
+  let skinURL = null;
+  let decorationImage = null;
+  let viewer = null;
 
-      const viewer = new skinview3d.SkinViewer({
-        canvas,
-        width: 600,
-        height: 600,
-        background: 0x343a49
+  const is3D = () => $("style").value.startsWith("3d-");
+
+  function status(message) { $("status").textContent = message; }
+
+  function loadImage(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  function setSkin(blob) {
+    if (skinURL) URL.revokeObjectURL(skinURL);
+    skinURL = URL.createObjectURL(blob);
+    return loadImage(skinURL).then(img => {
+      skinImage = img;
+      if (viewer) viewer.loadSkin(skinURL);
+      draw2D();
+      status("Skin loaded.");
+    });
+  }
+
+  async function lookupSkin() {
+    const typed = $("name").value.trim();
+    if (!typed) return status("Enter a username or gamertag first.");
+    const player = $("edition").value === "bedrock" ? "." + typed.replace(/^\./, "") : typed;
+    const url = "https://api.mcheads.org/skin/" + encodeURIComponent(player);
+    status("Loading skin…");
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Player not found or skin unavailable.");
+      await setSkin(await response.blob());
+    } catch (e) {
+      status(e.message || "Could not load skin. Try uploading a PNG.");
+    }
+  }
+
+  function init3D() {
+    if (!window.skinview3d) {
+      status("3D library did not load. Check your internet connection and reload.");
+      return;
+    }
+    try {
+      viewer = new skinview3d.SkinViewer({
+        canvas: threeCanvas,
+        width: 640,
+        height: 640
       });
+      viewer.controls.enableRotate = true;
+      viewer.autoRotate = false;
+      if (skinURL) viewer.loadSkin(skinURL);
+      updateViewer();
+    } catch (e) {
+      status("Could not start the 3D preview: " + e.message);
+    }
+  }
 
-      viewer.zoom = 0.9;
-      viewer.autoRotate = true;
+  function resizeViewer() {
+    if (!viewer) return;
+    const box = stage.getBoundingClientRect();
+    viewer.width = Math.max(1, Math.floor(box.width));
+    viewer.height = Math.max(1, Math.floor(box.height));
+  }
 
-      let currentSkinUrl = null;
-      let uploadSkinUrl = null;
-      let decorationUrl = null;
-      let groupSkinUrls = [];
-
-      // Save each model part's default transforms so style changes can be reset.
-      let savedParts = null;
-      let savedSkinObject = null;
-
-      const say = text => { status.textContent = text; };
-
-      function saveDefaultTransforms() {
-        const skin = viewer.playerObject && viewer.playerObject.skin;
-        if (!skin || savedSkinObject === skin) return;
-
-        savedSkinObject = skin;
-        savedParts = {};
-
-        for (const name of ["head", "body", "leftArm", "rightArm", "leftLeg", "rightLeg"]) {
-          const part = skin[name];
-          if (!part) continue;
-
-          savedParts[name] = {
-            position: part.position.clone(),
-            scale: part.scale.clone(),
-            visible: part.visible
-          };
-        }
+  function updateViewer() {
+    if (!viewer) return;
+    const style = $("style").value;
+    const zoom = style === "3d-head" ? 1.45 : style === "3d-bust" ? 1.05 : 0.78;
+    try { viewer.zoom = zoom; } catch (_) {}
+    try {
+      const light = Number($("light").value);
+      if (viewer.globalLight) viewer.globalLight.intensity = light;
+      if (viewer.cameraLight) viewer.cameraLight.intensity = light;
+      const outer = viewer.playerObject?.skin?.outerLayer;
+      if (outer) outer.visible = $("overlay").checked;
+      const pose = $("pose").value;
+      if (pose === "standing") viewer.animation = null;
+      else {
+        const Anim = pose === "running" ? skinview3d.RunningAnimation : skinview3d.WalkingAnimation;
+        if (Anim) viewer.animation = new Anim();
       }
+    } catch (_) {}
+  }
 
-      function resetTransforms() {
-        const skin = viewer.playerObject && viewer.playerObject.skin;
-        if (!skin || !savedParts) return;
+  function patch(image, sx, sy, sw, sh, x, y, w, h, angle = 0) {
+    if (!image) return;
+    const scale = image.naturalWidth / 64;
+    const srcX = sx * scale, srcY = sy * scale;
+    const srcW = sw * scale, srcH = sh * scale;
+    if (srcY + srcH > image.naturalHeight) return;
+    ctx.save();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate(angle);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(image, srcX, srcY, srcW, srcH, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
 
-        for (const [name, saved] of Object.entries(savedParts)) {
-          const part = skin[name];
-          if (!part) continue;
-          part.position.copy(saved.position);
-          part.scale.copy(saved.scale);
-          part.visible = saved.visible;
-        }
+  function roundedPath(c, x, y, w, h, r) {
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+  }
+
+  function drawCharacter(image, targetCtx, style, sizePercent = 100, rotation = 0) {
+    const oldCtx = ctx;
+    // Draw with the shared 640px canvas context.
+    const scale = sizePercent / 100;
+    ctx.save();
+    ctx.translate(320, 325);
+    ctx.rotate(rotation * Math.PI / 180);
+    ctx.scale(scale, scale);
+    ctx.translate(-320, -325);
+
+    const pose = $("pose").value;
+    const running = pose === "running";
+    const walking = pose === "walking";
+    const armSwing = running ? 0.48 : walking ? 0.25 : 0;
+    const legSwing = running ? 0.35 : walking ? 0.18 : 0;
+    const chibi = style === "chibi" || style === "drops" || style === "pixel";
+    const headSize = style === "flat" ? 340 : chibi ? 220 : 178;
+    const headX = 320 - headSize / 2;
+    const headY = style === "flat" ? 150 : chibi ? 118 : 125;
+
+    if (style === "flat" || style === "pixel") {
+      patch(image, 8, 8, 8, 8, headX, headY, headSize, headSize);
+      if ($("overlay").checked) patch(image, 40, 8, 8, 8, headX, headY, headSize, headSize);
+      ctx.restore();
+      return;
+    }
+
+    const torsoW = chibi ? 132 : 118;
+    const torsoH = chibi ? 112 : 175;
+    const torsoX = 320 - torsoW / 2;
+    const torsoY = chibi ? 355 : 325;
+    const limbW = chibi ? 42 : 38;
+    const limbH = chibi ? 95 : 125;
+
+    // Legs sit behind the body.
+    patch(image, 4, 20, 4, 12, torsoX + 8, torsoY + torsoH - 2, limbW, limbH, legSwing);
+    patch(image, 20, 52, 4, 12, torsoX + torsoW - limbW - 8, torsoY + torsoH - 2, limbW, limbH, -legSwing);
+
+    // Arms are drawn behind the torso for a simple block-character silhouette.
+    patch(image, 44, 20, 4, 12, torsoX - limbW + 4, torsoY + 2, limbW, limbH, -armSwing);
+    patch(image, 36, 52, 4, 12, torsoX + torsoW - 4, torsoY + 2, limbW, limbH, armSwing);
+
+    patch(image, 20, 20, 8, 12, torsoX, torsoY, torsoW, torsoH);
+    if ($("overlay").checked) patch(image, 20, 36, 8, 12, torsoX, torsoY, torsoW, torsoH);
+
+    patch(image, 8, 8, 8, 8, headX, headY, headSize, headSize);
+    if ($("overlay").checked) patch(image, 40, 8, 8, 8, headX, headY, headSize, headSize);
+
+    // Drops style gets a bold offset shadow for a sticker-like look.
+    if (style === "drops") {
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.fillStyle = $("border").value;
+      ctx.fillRect(headX - 5, headY - 5, headSize + 10, headSize + 10);
+      ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.restore();
+  }
+
+  function draw2D() {
+    if (!skinImage) return;
+    const style = $("style").value;
+    if (is3D()) {
+      art.style.display = "none";
+      threeCanvas.style.display = "block";
+      resizeViewer();
+      updateViewer();
+      return;
+    }
+    threeCanvas.style.display = "none";
+    art.style.display = "block";
+
+    ctx.clearRect(0, 0, 640, 640);
+    const crop = $("crop").value;
+    ctx.save();
+    if (crop === "circle") {
+      ctx.beginPath(); ctx.arc(320, 320, 312, 0, Math.PI * 2); ctx.clip();
+    } else if (crop === "rounded") {
+      roundedPath(ctx, 8, 8, 624, 624, 60); ctx.clip();
+    }
+    ctx.fillStyle = $("bg").value;
+    ctx.fillRect(0, 0, 640, 640);
+
+    // Simple pixel-art landscape backdrop, without covering the avatar.
+    if (style === "chibi") {
+      ctx.fillStyle = "rgba(255,255,255,.14)";
+      for (let i = 0; i < 8; i++) ctx.fillRect(20 + i * 84, 42, 42, 7);
+      ctx.fillStyle = "rgba(24,58,72,.12)";
+      ctx.fillRect(0, 510, 640, 130);
+      ctx.fillRect(0, 532, 640, 10);
+    }
+
+    const pixel = style === "pixel";
+    if (pixel) {
+      const low = document.createElement("canvas");
+      low.width = 80; low.height = 80;
+      const lc = low.getContext("2d");
+      lc.imageSmoothingEnabled = false;
+      lc.drawImage(art, 0, 0, 640, 640);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(low, 0, 0, 80, 80, 0, 0, 640, 640);
+    } else {
+      ctx.imageSmoothingEnabled = false;
+      drawCharacter(skinImage, ctx, style, Number($("size").value), Number($("rotation").value));
+    }
+
+    if (decorationImage) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(decorationImage, 500, 25, 95, 95);
+    }
+    const caption = $("caption").value.trim();
+    if (caption) {
+      ctx.font = "bold 32px system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = "#102033";
+      ctx.strokeText(caption, 320, 600, 580);
+      ctx.fillStyle = "#fff";
+      ctx.fillText(caption, 320, 600, 580);
+    }
+    ctx.restore();
+
+    const width = Number($("outlineWidth").value);
+    if (width > 0) {
+      ctx.save();
+      ctx.strokeStyle = $("border").value;
+      ctx.lineWidth = width;
+      if (crop === "circle") {
+        ctx.beginPath(); ctx.arc(320, 320, 312 - width / 2, 0, Math.PI * 2); ctx.stroke();
+      } else if (crop === "rounded") {
+        roundedPath(ctx, 8 + width / 2, 8 + width / 2, 624 - width, 624 - width, 60);
+        ctx.stroke();
+      } else {
+        ctx.strokeRect(width / 2, width / 2, 640 - width, 640 - width);
       }
+      ctx.restore();
+    }
+    ctx.imageSmoothingEnabled = true;
+  }
 
-      function applyStyle() {
-        const style = el("style").value;
-        const amount = Number(el("figureSize").value);
-        const skin = viewer.playerObject && viewer.playerObject.skin;
-
-        if (!skin) return;
-
-        saveDefaultTransforms();
-        resetTransforms();
-
-        const zooms = {
-          body: 0.82,
-          full: 0.82,
-          bust: 1.1,
-          portrait: 1.1,
-          head: 1.55,
-          flat: 1.55,
-          livechibi: 0.95,
-          pixel: 1.35,
-          drops: 0.9
-        };
-
-        viewer.zoom = (zooms[style] || 0.9) * amount;
-
-        const hideLegs = ["head", "flat", "bust", "portrait"].includes(style);
-
-        for (const name of ["body", "leftArm", "rightArm"]) {
-          if (skin[name]) skin[name].visible = !["head", "flat"].includes(style);
-        }
-
-        for (const name of ["leftLeg", "rightLeg"]) {
-          if (skin[name]) skin[name].visible = !hideLegs;
-        }
-
-        // Original big-head / short-body chibi treatment.
-        if (style === "livechibi") {
-          if (skin.head) {
-            skin.head.scale.multiplyScalar(1.55);
-            skin.head.position.y += 3.5;
-          }
-          if (skin.body) {
-            skin.body.scale.y *= 0.78;
-            skin.body.scale.x *= 0.88;
-            skin.body.scale.z *= 0.88;
-          }
-          for (const name of ["leftArm", "rightArm", "leftLeg", "rightLeg"]) {
-            if (skin[name]) {
-              skin[name].scale.y *= 0.78;
-            }
-          }
-        }
-
-        if (skin.hat) {
-          skin.hat.visible = el("showOverlay").checked;
-        }
+  function renderForExport(size) {
+    const out = document.createElement("canvas");
+    out.width = size; out.height = size;
+    const c = out.getContext("2d");
+    c.imageSmoothingEnabled = $("style").value === "pixel";
+    c.drawImage(is3D() ? threeCanvas : art, 0, 0, size, size);
+    if (is3D()) {
+      const width = Number($("outlineWidth").value) * size / 640;
+      c.strokeStyle = $("border").value;
+      c.lineWidth = width;
+      c.strokeRect(width / 2, width / 2, size - width, size - width);
+      const caption = $("caption").value.trim();
+      if (caption) {
+        c.font = `bold ${Math.round(size * .05)}px system-ui`;
+        c.textAlign = "center";
+        c.lineWidth = Math.max(3, size * .01);
+        c.strokeStyle = "#102033";
+        c.strokeText(caption, size / 2, size * .94, size * .9);
+        c.fillStyle = "#fff";
+        c.fillText(caption, size / 2, size * .94, size * .9);
       }
+    }
+    return out;
+  }
 
-      async function loadSkin(url) {
-        say("Loading skin…");
+  function downloadCanvas(canvas, filename) {
+    canvas.toBlob(blob => {
+      if (!blob) return status("Could not create PNG. Try a 2D style or another browser.");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }, "image/png");
+  }
 
-        try {
-          await viewer.loadSkin(url);
-          currentSkinUrl = url;
-          savedSkinObject = null;
-          savedParts = null;
-          applyStyle();
-          say("Skin loaded. Drag the preview to rotate the character.");
-        } catch (error) {
-          console.error(error);
-          say("Could not load that skin. Try uploading its PNG file.");
-        }
-      }
+  async function downloadGroup() {
+    const files = [...$("groupFiles").files];
+    if (!skinImage && !files.length) return status("Load a skin and/or choose group skin PNGs first.");
+    status("Creating group photo…");
+    const images = [];
+    if (skinImage) images.push(skinImage);
+    for (const file of files) {
+      try { images.push(await loadImage(URL.createObjectURL(file))); } catch (_) {}
+    }
+    if (!images.length) return status("No valid skin PNGs found.");
+    const grid = $("groupLayout").value === "grid";
+    const cols = grid ? Math.ceil(Math.sqrt(images.length)) : images.length;
+    const rows = Math.ceil(images.length / cols);
+    const cell = 320;
+    const out = document.createElement("canvas");
+    out.width = cols * cell; out.height = rows * cell;
+    const c = out.getContext("2d");
+    c.fillStyle = $("bg").value; c.fillRect(0, 0, out.width, out.height);
 
-      function setPose(value) {
-        viewer.animation = null;
-        if (value === "walking") viewer.animation = new skinview3d.WalkingAnimation();
-        if (value === "running") viewer.animation = new skinview3d.RunningAnimation();
-      }
+    // Draw each uploaded skin as its own small 2D avatar.
+    for (let i = 0; i < images.length; i++) {
+      const x = (i % cols) * cell;
+      const y = Math.floor(i / cols) * cell;
+      const mini = document.createElement("canvas");
+      mini.width = mini.height = 640;
+      const oldArt = art;
+      const mc = mini.getContext("2d");
+      mc.imageSmoothingEnabled = false;
+      mc.fillStyle = $("bg").value; mc.fillRect(0, 0, 640, 640);
+      // Draw a chibi using a temporary context and the same skin UV layout.
+      drawGroupCharacter(mc, images[i]);
+      c.drawImage(mini, x, y, cell, cell);
+    }
+    downloadCanvas(out, "duckmc-group.png");
+    status("Group photo downloaded.");
+  }
 
-      el("fetchSkin").addEventListener("click", () => {
-        const name = el("username").value.trim();
-        if (!name) {
-          say("Enter a player name first.");
-          return;
-        }
+  function drawGroupCharacter(c, image) {
+    const sc = image.naturalWidth / 64;
+    const p = (sx, sy, sw, sh, x, y, w, h) => {
+      if ((sy + sh) * sc <= image.naturalHeight)
+        c.drawImage(image, sx * sc, sy * sc, sw * sc, sh * sc, x, y, w, h);
+    };
+    p(4,20,4,12,240,400,62,160);
+    p(20,52,4,12,338,400,62,160);
+    p(44,20,4,12,195,300,62,145);
+    p(36,52,4,12,383,300,62,145);
+    p(20,20,8,12,240,300,160,150);
+    p(8,8,8,8,205,90,230,230);
+    if ($("overlay").checked) {
+      p(20,36,8,12,240,300,160,150);
+      p(40,8,8,8,205,90,230,230);
+    }
+  }
 
-        // Bedrock gamertags use a leading dot with this skin service.
-        const apiName = el("edition").value === "bedrock" ? "." + name : name;
-        const url = "https://api.mcheads.org/skin/" + encodeURIComponent(apiName);
-        loadSkin(url);
-      });
+  $("load").addEventListener("click", lookupSkin);
+  $("name").addEventListener("keydown", e => { if (e.key === "Enter") lookupSkin(); });
+  $("skinFile").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.type !== "image/png") return status("Please choose a PNG skin.");
+    try { await setSkin(file); } catch (_) { status("That PNG could not be read."); }
+  });
+  $("decoration").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) { decorationImage = null; draw2D(); return; }
+    try { decorationImage = await loadImage(URL.createObjectURL(file)); draw2D(); }
+    catch (_) { status("Could not load the decorative image."); }
+  });
+  $("style").addEventListener("change", draw2D);
+  $("pose").addEventListener("change", () => { updateViewer(); draw2D(); });
+  ["bg","border","size","outlineWidth","crop","caption","rotation","overlay","flip","light"]
+    .forEach(id => $(id).addEventListener("input", () => { updateViewer(); draw2D(); }));
+  ["overlay","flip","crop"].forEach(id => $(id).addEventListener("change", () => { updateViewer(); draw2D(); }));
 
-      el("skinFile").addEventListener("change", event => {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
+  $("download").addEventListener("click", () => {
+    if (!skinImage) return status("Load a username or upload a skin first.");
+    draw2D();
+    downloadCanvas(renderForExport(Number($("exportSize").value)), "duckmc-avatar.png");
+  });
+  $("groupDownload").addEventListener("click", downloadGroup);
 
-        if (uploadSkinUrl) URL.revokeObjectURL(uploadSkinUrl);
-        uploadSkinUrl = URL.createObjectURL(file);
-        loadSkin(uploadSkinUrl);
-      });
+  window.addEventListener("resize", resizeViewer);
+  init3D();
 
-      el("groupFiles").addEventListener("change", event => {
-        for (const url of groupSkinUrls) URL.revokeObjectURL(url);
-        groupSkinUrls = Array.from(event.target.files || []).map(file =>
-          URL.createObjectURL(file)
-        );
-        say(groupSkinUrls.length
-          ? `${groupSkinUrls.length} extra skin(s) added to the group photo.`
-          : "No extra skins selected.");
-      });
-
-      el("decorationFile").addEventListener("change", event => {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-
-        if (decorationUrl) URL.revokeObjectURL(decorationUrl);
-        decorationUrl = URL.createObjectURL(file);
-        say("Decorative image selected.");
-      });
-
-      el("style").addEventListener("change", applyStyle);
-      el("figureSize").addEventListener("input", applyStyle);
-      el("showOverlay").addEventListener("change", applyStyle);
-      el("pose").addEventListener("change", event => setPose(event.target.value));
-
-      el("background").addEventListener("input", event => {
-        const hex = event.target.value.slice(1);
-        viewer.background = parseInt(hex, 16);
-      });
-
-      el("lighting").addEventListener("input", event => {
-        const intensity = Number(event.target.value);
-        if (viewer.globalLight) viewer.globalLight.intensity = intensity;
-        if (viewer.cameraLight) viewer.cameraLight.intensity = intensity;
-      });
-
-      el("rotation").addEventListener("click", () => {
-        viewer.autoRotate = !viewer.autoRotate;
-        el("rotation").textContent = viewer.autoRotate ? "Pause rotation" : "Resume rotation";
-      });
-
-      function waitForRender() {
-        return new Promise(resolve => {
-          requestAnimationFrame(() => requestAnimationFrame(resolve));
-        });
-      }
-
-      function canvasToImage(sourceCanvas) {
-        return new Promise((resolve, reject) => {
-          const image = new Image();
-          image.onload = () => resolve(image);
-          image.onerror = reject;
-          image.src = sourceCanvas.toDataURL("image/png");
-        });
-      }
-
-      async function captureGroupImages() {
-        if (!currentSkinUrl) {
-          throw new Error("Load the main character skin before making a group photo.");
-        }
-
-        const images = [];
-
-        // Capture the main character first.
-        await waitForRender();
-        images.push(await canvasToImage(canvas));
-
-        // Load and capture each additional uploaded skin.
-        for (let i = 0; i < groupSkinUrls.length; i++) {
-          say(`Preparing group photo: character ${i + 2} of ${groupSkinUrls.length + 1}…`);
-          await viewer.loadSkin(groupSkinUrls[i]);
-          savedSkinObject = null;
-          savedParts = null;
-          applyStyle();
-          await waitForRender();
-          images.push(await canvasToImage(canvas));
-        }
-
-        // Restore the main skin in the interactive preview.
-        await viewer.loadSkin(currentSkinUrl);
-        savedSkinObject = null;
-        savedParts = null;
-        applyStyle();
-
-        return images;
-      }
-
-      function drawCover(ctx, image, x, y, width, height) {
-        const sourceRatio = image.width / image.height;
-        const targetRatio = width / height;
-        let sx = 0, sy = 0, sw = image.width, sh = image.height;
-
-        if (sourceRatio > targetRatio) {
-          sw = image.height * targetRatio;
-          sx = (image.width - sw) / 2;
-        } else {
-          sh = image.width / targetRatio;
-          sy = (image.height - sh) / 2;
-        }
-
-        ctx.drawImage(image, sx, sy, sw, sh, x, y, width, height);
-      }
-
-      function roundedClip(ctx, x, y, width, height, radius) {
-        ctx.beginPath();
-        ctx.roundRect(x, y, width, height, radius);
-        ctx.clip();
-      }
-
-      async function makeDownload() {
-        if (!currentSkinUrl) {
-          throw new Error("Load a skin before downloading.");
-        }
-
-        const size = Number(el("downloadSize").value);
-        const output = document.createElement("canvas");
-        output.width = size;
-        output.height = size;
-
-        const ctx = output.getContext("2d");
-        const bg = el("background").value;
-        const style = el("style").value;
-        const crop = el("crop").value;
-        const borderWidth = Number(el("borderWidth").value) * size / 512;
-        const borderColor = el("borderColor").value;
-        const caption = el("caption").value.trim();
-
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, size, size);
-
-        const groupImages = await captureGroupImages();
-        const isGroup = groupImages.length > 1;
-        const padding = size * 0.055;
-
-        if (isGroup) {
-          const grid = el("groupLayout").value === "grid";
-          const columns = grid ? Math.ceil(Math.sqrt(groupImages.length)) : groupImages.length;
-          const rows = Math.ceil(groupImages.length / columns);
-          const gap = size * 0.018;
-          const cellWidth = (size - padding * 2 - gap * (columns - 1)) / columns;
-          const cellHeight = (size - padding * 2 - gap * (rows - 1)) / rows;
-
-          groupImages.forEach((image, index) => {
-            const col = index % columns;
-            const row = Math.floor(index / columns);
-            const x = padding + col * (cellWidth + gap);
-            const y = padding + row * (cellHeight + gap);
-            drawCover(ctx, image, x, y, cellWidth, cellHeight);
-          });
-        } else {
-          const artSize = size - padding * 2;
-          const radius = size * 0.12;
-
-          ctx.save();
-          if (crop === "circle") {
-            ctx.beginPath();
-            ctx.arc(size / 2, size / 2, artSize / 2, 0, Math.PI * 2);
-            ctx.clip();
-          } else if (crop === "rounded") {
-            roundedClip(ctx, padding, padding, artSize, artSize, radius);
-          } else {
-            ctx.beginPath();
-            ctx.rect(padding, padding, artSize, artSize);
-            ctx.clip();
-          }
-
-          drawCover(ctx, groupImages[0], padding, padding, artSize, artSize);
-          ctx.restore();
-        }
-
-        if (style === "pixel") {
-          const small = document.createElement("canvas");
-          const smallSize = Math.max(24, Math.floor(size / 12));
-          small.width = smallSize;
-          small.height = smallSize;
-
-          const smallCtx = small.getContext("2d");
-          smallCtx.imageSmoothingEnabled = false;
-          smallCtx.drawImage(output, 0, 0, smallSize, smallSize);
-
-          ctx.clearRect(0, 0, size, size);
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(small, 0, 0, size, size);
-          ctx.imageSmoothingEnabled = true;
-        }
-
-        if (style === "drops") {
-          ctx.fillStyle = "rgba(255,255,255,.8)";
-          for (const [x, y] of [[.16,.18], [.84,.2], [.13,.76], [.87,.76], [.5,.12]]) {
-            ctx.beginPath();
-            ctx.arc(size * x, size * y, Math.max(2, size * .009), 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-
-        if (decorationUrl) {
-          try {
-            const decoration = new Image();
-            decoration.src = decorationUrl;
-            await decoration.decode();
-            const decalSize = size * .2;
-            ctx.drawImage(decoration, size - decalSize - padding, padding, decalSize, decalSize);
-          } catch (error) {
-            console.warn("Could not load decorative image.", error);
-          }
-        }
-
-        if (caption) {
-          const fontSize = Math.max(14, size * .065);
-          const barHeight = fontSize * 1.7;
-          ctx.fillStyle = "rgba(0,0,0,.65)";
-          ctx.fillRect(0, size - barHeight, size, barHeight);
-          ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = "#fff";
-          ctx.fillText(caption, size / 2, size - barHeight / 2, size * .9);
-        }
-
-        if (borderWidth > 0) {
-          ctx.strokeStyle = borderColor;
-          ctx.lineWidth = borderWidth;
-
-          if (!isGroup && crop === "circle") {
-            ctx.beginPath();
-            ctx.arc(size / 2, size / 2, size / 2 - borderWidth / 2, 0, Math.PI * 2);
-            ctx.stroke();
-          } else if (!isGroup && crop === "rounded") {
-            ctx.beginPath();
-            ctx.roundRect(
-              borderWidth / 2,
-              borderWidth / 2,
-              size - borderWidth,
-              size - borderWidth,
-              size * .12
-            );
-            ctx.stroke();
-          } else {
-            ctx.strokeRect(
-              borderWidth / 2,
-              borderWidth / 2,
-              size - borderWidth,
-              size - borderWidth
-            );
-          }
-        }
-
-        if (el("flip").checked) {
-          const flipped = document.createElement("canvas");
-          flipped.width = size;
-          flipped.height = size;
-          const fctx = flipped.getContext("2d");
-          fctx.translate(size, 0);
-          fctx.scale(-1, 1);
-          fctx.drawImage(output, 0, 0);
-          return flipped;
-        }
-
-        return output;
-      }
-
-      el("download").addEventListener("click", async () => {
-        try {
-          say("Preparing PNG…");
-          const output = await makeDownload();
-
-          output.toBlob(blob => {
-            if (!blob) {
-              say("Could not create the PNG.");
-              return;
-            }
-
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
-            link.download = "DuckMC-avatar.png";
-            link.click();
-
-            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-            say("DuckMC avatar downloaded.");
-          }, "image/png");
-        } catch (error) {
-          console.error(error);
-          say(error.message || "Could not make the download.");
-        }
-      });
-
-      // Resize the WebGL canvas with the preview panel.
-      const resizeObserver = new ResizeObserver(entries => {
-        const rect = entries[0].contentRect;
-        if (rect.width > 0 && rect.height > 0) {
-          viewer.width = Math.floor(rect.width);
-          viewer.height = Math.floor(rect.height);
-        }
-      });
-
-      resizeObserver.observe(document.querySelector(".preview-panel"));
-    })();
-  </script>
+  // Initial sample-free state.
+  ctx.fillStyle = "#172234";
+  ctx.fillRect(0, 0, 640, 640);
+  ctx.fillStyle = "#dceaff";
+  ctx.font = "22px system-ui";
+  ctx.textAlign = "center";
+  ctx.fillText("Load or upload a Minecraft skin", 320, 325);
+})();
+</script>
 </body>
 </html>
