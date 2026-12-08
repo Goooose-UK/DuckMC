@@ -13,9 +13,10 @@
     --text: #edf4ff;
     --muted: #9db0c9;
     --blue: #56b4ff;
-    --green: #83e0a3;
   }
+
   * { box-sizing: border-box; }
+
   body {
     margin: 0;
     padding: 24px;
@@ -23,17 +24,30 @@
     background: var(--page);
     font: 15px/1.45 system-ui, sans-serif;
   }
+
   main { max-width: 1120px; margin: auto; }
   h1 { margin: 0; font-size: 2rem; }
   .sub { color: var(--muted); margin: 4px 0 22px; }
-  .layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 18px;
+  }
+
   .panel {
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 16px;
   }
-  label { display: block; margin: 12px 0 5px; color: #d7e4f5; }
+
+  label {
+    display: block;
+    margin: 12px 0 5px;
+    color: #d7e4f5;
+  }
+
   input, select, button {
     width: 100%;
     padding: 10px;
@@ -43,9 +57,15 @@
     color: var(--text);
     font: inherit;
   }
-  input[type="range"] { padding: 0; accent-color: var(--blue); }
-  input[type="checkbox"] { width: auto; }
+
+  input[type="range"] {
+    padding: 0;
+    accent-color: var(--blue);
+  }
+
   input[type="color"] { height: 42px; padding: 4px; }
+  input[type="checkbox"] { width: auto; }
+
   button {
     margin-top: 10px;
     border: 0;
@@ -54,11 +74,16 @@
     font-weight: 750;
     cursor: pointer;
   }
+
   button.secondary { background: #2d3d53; color: var(--text); }
+  button:disabled { opacity: .55; cursor: wait; }
+
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .inline { display: flex; gap: 8px; }
+  .inline button { width: 105px; flex: 0 0 105px; }
   .checkrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
   .checkrow label { margin: 0; }
-  .previewbox { display: flex; flex-direction: column; min-width: 0; }
+
   .stage {
     position: relative;
     width: 100%;
@@ -68,24 +93,27 @@
     border-radius: 14px;
     background: #172234;
   }
+
   .stage canvas {
     position: absolute;
     inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
   }
+
   #threeD { display: none; }
   .hint, #status { color: var(--muted); font-size: .9rem; }
-  #status { min-height: 1.4em; margin-top: 8px; }
-  .inline { display: flex; gap: 8px; }
-  .inline button { width: auto; min-width: 110px; }
+  #status { min-height: 1.4em; margin: 8px 0 0; }
   .small { font-size: .82rem; color: var(--muted); }
+
   @media (max-width: 800px) {
     body { padding: 14px; }
     .layout { grid-template-columns: 1fr; }
   }
 </style>
 </head>
+
 <body>
 <main>
   <h1>🦆 DuckMC</h1>
@@ -95,7 +123,7 @@
     <section class="panel">
       <label for="name">Minecraft username / gamertag</label>
       <div class="inline">
-        <input id="name" placeholder="Notch or Bedrock gamertag">
+        <input id="name" placeholder="Username or gamertag">
         <button id="load" type="button">Load</button>
       </div>
 
@@ -110,7 +138,7 @@
 
       <label for="style">Style</label>
       <select id="style">
-        <option value="chibi">Minecraft Live-style chibi (2D)</option>
+        <option value="live">Minecraft Live-style character — 2D</option>
         <option value="3d-body">3D body</option>
         <option value="3d-bust">3D bust</option>
         <option value="3d-head">3D head</option>
@@ -131,7 +159,7 @@
       <div class="row">
         <div>
           <label for="bg">Background</label>
-          <input id="bg" type="color" value="#62c7ed">
+          <input id="bg" type="color" value="#59c4e9">
         </div>
         <div>
           <label for="border">Outline</label>
@@ -140,7 +168,7 @@
       </div>
 
       <label for="size">Figure size</label>
-      <input id="size" type="range" min="65" max="130" value="100">
+      <input id="size" type="range" min="65" max="135" value="100">
 
       <label for="light">3D lighting</label>
       <input id="light" type="range" min="0.3" max="2" step="0.1" value="1">
@@ -166,8 +194,11 @@
       </div>
       <div class="checkrow">
         <input id="flip" type="checkbox">
-        <label for="flip">Flip character horizontally</label>
+        <label for="flip">Flip image horizontally</label>
       </div>
+
+      <label for="rotation">2D rotation</label>
+      <input id="rotation" type="range" min="-25" max="25" value="0">
 
       <label for="caption">Optional caption</label>
       <input id="caption" maxlength="40" placeholder="Your caption">
@@ -177,37 +208,33 @@
 
       <label for="groupFiles">Group photo: add skin PNGs</label>
       <input id="groupFiles" type="file" accept="image/png" multiple>
-      <select id="groupLayout" aria-label="Group layout">
-        <option value="row">Group layout: row</option>
-        <option value="grid">Group layout: grid</option>
+
+      <label for="groupLayout">Group layout</label>
+      <select id="groupLayout">
+        <option value="row">Row</option>
+        <option value="grid">Grid</option>
       </select>
 
-      <div class="row">
-        <div>
-          <label for="exportSize">PNG size</label>
-          <select id="exportSize">
-            <option>128</option><option>256</option>
-            <option selected>512</option><option>1024</option>
-          </select>
-        </div>
-        <div>
-          <label for="rotation">2D rotation</label>
-          <input id="rotation" type="range" min="-25" max="25" value="0">
-        </div>
-      </div>
+      <label for="exportSize">PNG size</label>
+      <select id="exportSize">
+        <option value="128">128 px</option>
+        <option value="256">256 px</option>
+        <option value="512" selected>512 px</option>
+        <option value="1024">1024 px</option>
+      </select>
 
       <button id="download" type="button">Download PNG</button>
       <button id="groupDownload" class="secondary" type="button">Download group photo</button>
-      <div id="status" role="status"></div>
-      <p class="small">Skins are handled in your browser after loading. The username lookup uses the MC Heads image API.</p>
+      <p id="status" role="status"></p>
+      <p class="small">Skin uploads and image effects are processed in your browser.</p>
     </section>
 
-    <section class="panel previewbox">
+    <section class="panel">
       <div class="stage" id="stage">
         <canvas id="art" width="640" height="640"></canvas>
         <canvas id="threeD"></canvas>
       </div>
-      <p class="hint">For 3D styles, drag the model to rotate it. The Live-style chibi is drawn in 2D.</p>
+      <p class="hint">Drag a 3D model to rotate it. The Minecraft Live-style character is rendered in 2D.</p>
     </section>
   </div>
 </main>
@@ -215,388 +242,644 @@
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script>
 <script>
 (() => {
+  "use strict";
+
   const $ = id => document.getElementById(id);
   const art = $("art");
-  const ctx = art.getContext("2d");
+  const artCtx = art.getContext("2d");
   const threeCanvas = $("threeD");
   const stage = $("stage");
+
   let skinImage = null;
-  let skinURL = null;
+  let skinObjectURL = null;
   let decorationImage = null;
+  let decorationObjectURL = null;
   let viewer = null;
+  let orbitControls = null;
+  let activeAnimation = null;
 
-  const is3D = () => $("style").value.startsWith("3d-");
+  const SIZE = 640;
 
-  function status(message) { $("status").textContent = message; }
+  function setStatus(message) {
+    $("status").textContent = message;
+  }
 
-  function loadImage(url) {
+  function is3DStyle() {
+    return $("style").value.startsWith("3d-");
+  }
+
+  function imageFromURL(url) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = reject;
+      img.onerror = () => reject(new Error("Image could not be loaded."));
       img.src = url;
     });
   }
 
-  function setSkin(blob) {
-    if (skinURL) URL.revokeObjectURL(skinURL);
-    skinURL = URL.createObjectURL(blob);
-    return loadImage(skinURL).then(img => {
-      skinImage = img;
-      if (viewer) viewer.loadSkin(skinURL);
-      draw2D();
-      status("Skin loaded.");
-    });
-  }
+  async function setSkin(blob) {
+    if (skinObjectURL) URL.revokeObjectURL(skinObjectURL);
+    skinObjectURL = URL.createObjectURL(blob);
+    skinImage = await imageFromURL(skinObjectURL);
 
-  async function lookupSkin() {
-    const typed = $("name").value.trim();
-    if (!typed) return status("Enter a username or gamertag first.");
-    const player = $("edition").value === "bedrock" ? "." + typed.replace(/^\./, "") : typed;
-    const url = "https://api.mcheads.org/skin/" + encodeURIComponent(player);
-    status("Loading skin…");
-    try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Player not found or skin unavailable.");
-      await setSkin(await response.blob());
-    } catch (e) {
-      status(e.message || "Could not load skin. Try uploading a PNG.");
+    if (viewer) {
+      try { await viewer.loadSkin(skinObjectURL); } catch (_) {}
     }
+
+    renderPreview();
+    setStatus("Skin loaded.");
   }
 
-  function init3D() {
-    if (!window.skinview3d) {
-      status("3D library did not load. Check your internet connection and reload.");
+  async function fetchSkin() {
+    const enteredName = $("name").value.trim();
+    if (!enteredName) {
+      setStatus("Enter a username or gamertag first.");
       return;
     }
+
+    const player = $("edition").value === "bedrock"
+      ? "." + enteredName.replace(/^\./, "")
+      : enteredName;
+
+    const url = "https://api.mcheads.org/skin/" + encodeURIComponent(player);
+    $("load").disabled = true;
+    setStatus("Loading skin…");
+
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Skin not found. Check the name or upload a PNG.");
+      await setSkin(await response.blob());
+    } catch (error) {
+      setStatus(error.message || "Could not fetch that skin. Try uploading a PNG.");
+    } finally {
+      $("load").disabled = false;
+    }
+  }
+
+  function init3DViewer() {
+    if (!window.skinview3d) {
+      setStatus("The 3D library did not load. Check your internet connection and reload.");
+      return;
+    }
+
     try {
       viewer = new skinview3d.SkinViewer({
         canvas: threeCanvas,
         width: 640,
         height: 640
       });
-      viewer.controls.enableRotate = true;
-      viewer.autoRotate = false;
-      if (skinURL) viewer.loadSkin(skinURL);
-      updateViewer();
-    } catch (e) {
-      status("Could not start the 3D preview: " + e.message);
+
+      orbitControls = skinview3d.createOrbitControls(viewer);
+      orbitControls.enableRotate = true;
+      orbitControls.enableZoom = true;
+      orbitControls.enablePan = false;
+
+      if (skinObjectURL) viewer.loadSkin(skinObjectURL);
+      update3DViewer();
+    } catch (error) {
+      setStatus("Could not start the 3D preview: " + error.message);
     }
   }
 
-  function resizeViewer() {
+  function resize3DViewer() {
     if (!viewer) return;
-    const box = stage.getBoundingClientRect();
-    viewer.width = Math.max(1, Math.floor(box.width));
-    viewer.height = Math.max(1, Math.floor(box.height));
+    const rect = stage.getBoundingClientRect();
+    viewer.width = Math.max(1, Math.floor(rect.width));
+    viewer.height = Math.max(1, Math.floor(rect.height));
   }
 
-  function updateViewer() {
+  function update3DViewer() {
     if (!viewer) return;
-    const style = $("style").value;
-    const zoom = style === "3d-head" ? 1.45 : style === "3d-bust" ? 1.05 : 0.78;
-    try { viewer.zoom = zoom; } catch (_) {}
+
     try {
+      const style = $("style").value;
+      viewer.zoom = style === "3d-head" ? 1.45 : style === "3d-bust" ? 1.0 : 0.72;
+
       const light = Number($("light").value);
-      if (viewer.globalLight) viewer.globalLight.intensity = light;
       if (viewer.cameraLight) viewer.cameraLight.intensity = light;
-      const outer = viewer.playerObject?.skin?.outerLayer;
-      if (outer) outer.visible = $("overlay").checked;
-      const pose = $("pose").value;
-      if (pose === "standing") viewer.animation = null;
-      else {
-        const Anim = pose === "running" ? skinview3d.RunningAnimation : skinview3d.WalkingAnimation;
-        if (Anim) viewer.animation = new Anim();
+      if (viewer.globalLight) viewer.globalLight.intensity = Math.max(0.1, light * 0.35);
+
+      if (activeAnimation) {
+        try { activeAnimation.remove(); } catch (_) {}
+        activeAnimation = null;
       }
-    } catch (_) {}
+
+      const pose = $("pose").value;
+      if (pose === "walking") {
+        activeAnimation = viewer.animations.add(skinview3d.WalkingAnimation);
+      } else if (pose === "running") {
+        activeAnimation = viewer.animations.add(skinview3d.RunningAnimation);
+      }
+
+      const outerLayer = viewer.playerObject?.skin?.outerLayer;
+      if (outerLayer) outerLayer.visible = $("overlay").checked;
+    } catch (_) {
+      // Leave the preview usable if an optional viewer property differs by version.
+    }
   }
 
-  function patch(image, sx, sy, sw, sh, x, y, w, h, angle = 0) {
-    if (!image) return;
+  function drawSkinPatch(target, image, sx, sy, sw, sh, dx, dy, dw, dh) {
+    if (!image || !image.naturalWidth) return;
+
     const scale = image.naturalWidth / 64;
-    const srcX = sx * scale, srcY = sy * scale;
-    const srcW = sw * scale, srcH = sh * scale;
-    if (srcY + srcH > image.naturalHeight) return;
-    ctx.save();
-    ctx.translate(x + w / 2, y + h / 2);
-    ctx.rotate(angle);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(image, srcX, srcY, srcW, srcH, -w / 2, -h / 2, w, h);
-    ctx.restore();
+    const sourceX = sx * scale;
+    const sourceY = sy * scale;
+    const sourceW = sw * scale;
+    const sourceH = sh * scale;
+
+    // Legacy 64x32 skins do not contain all modern limb/overlay regions.
+    if (sourceX + sourceW > image.naturalWidth ||
+        sourceY + sourceH > image.naturalHeight) return;
+
+    target.imageSmoothingEnabled = false;
+    target.drawImage(
+      image,
+      sourceX, sourceY, sourceW, sourceH,
+      dx, dy, dw, dh
+    );
   }
 
-  function roundedPath(c, x, y, w, h, r) {
-    c.beginPath();
-    c.roundRect(x, y, w, h, r);
+  function drawSide(target, x, y, w, h, color) {
+    target.fillStyle = color;
+    target.fillRect(x, y, w, h);
+    target.strokeStyle = "#263242";
+    target.lineWidth = 3;
+    target.strokeRect(x, y, w, h);
   }
 
-  function drawCharacter(image, targetCtx, style, sizePercent = 100, rotation = 0) {
-    const oldCtx = ctx;
-    // Draw with the shared 640px canvas context.
-    const scale = sizePercent / 100;
-    ctx.save();
-    ctx.translate(320, 325);
-    ctx.rotate(rotation * Math.PI / 180);
-    ctx.scale(scale, scale);
-    ctx.translate(-320, -325);
+  function drawPixelScene(target) {
+    target.fillStyle = $("bg").value;
+    target.fillRect(0, 0, SIZE, SIZE);
 
-    const pose = $("pose").value;
-    const running = pose === "running";
-    const walking = pose === "walking";
-    const armSwing = running ? 0.48 : walking ? 0.25 : 0;
-    const legSwing = running ? 0.35 : walking ? 0.18 : 0;
-    const chibi = style === "chibi" || style === "drops" || style === "pixel";
-    const headSize = style === "flat" ? 340 : chibi ? 220 : 178;
-    const headX = 320 - headSize / 2;
-    const headY = style === "flat" ? 150 : chibi ? 118 : 125;
+    // Pixel-art sky panels and distant block structures.
+    target.fillStyle = "rgba(255,255,255,.13)";
+    target.fillRect(25, 55, 110, 8);
+    target.fillRect(150, 75, 72, 7);
+    target.fillRect(480, 50, 100, 9);
 
-    if (style === "flat" || style === "pixel") {
-      patch(image, 8, 8, 8, 8, headX, headY, headSize, headSize);
-      if ($("overlay").checked) patch(image, 40, 8, 8, 8, headX, headY, headSize, headSize);
-      ctx.restore();
+    target.fillStyle = "rgba(29,63,87,.28)";
+    target.fillRect(480, 80, 65, 305);
+    target.fillRect(545, 120, 55, 265);
+    target.fillRect(78, 185, 70, 210);
+
+    target.fillStyle = "rgba(211,222,226,.55)";
+    target.fillRect(485, 90, 48, 42);
+    target.fillRect(485, 145, 48, 42);
+    target.fillRect(485, 200, 48, 42);
+    target.fillRect(550, 135, 42, 45);
+    target.fillRect(550, 195, 42, 45);
+
+    // Pixelated wooden platform and short steps.
+    target.fillStyle = "#704d2e";
+    target.fillRect(0, 510, 640, 42);
+    target.fillStyle = "#987047";
+    target.fillRect(0, 510, 640, 10);
+    target.fillStyle = "#49351f";
+    target.fillRect(0, 550, 640, 8);
+
+    for (let i = 0; i < 12; i++) {
+      target.fillStyle = i % 2 ? "#8b6237" : "#79532f";
+      target.fillRect(i * 56, 522, 52, 23);
+      target.fillStyle = "#49351f";
+      target.fillRect(i * 56, 544, 52, 4);
+    }
+
+    // A small blocky stair shape at the left, like a stage set.
+    target.fillStyle = "#8b6237";
+    for (let i = 0; i < 5; i++) {
+      target.fillRect(26 + i * 31, 474 + i * 8, 54, 12);
+    }
+    target.fillStyle = "#49351f";
+    for (let i = 0; i < 5; i++) {
+      target.fillRect(26 + i * 31, 486 + i * 8, 54, 4);
+    }
+  }
+
+  function drawAvatar2D(target, image, style, options = {}) {
+    const factor = (options.size ?? 100) / 100;
+    const rotation = (options.rotation ?? 0) * Math.PI / 180;
+    const flip = options.flip ? -1 : 1;
+    const overlay = options.overlay ?? true;
+    const pose = options.pose ?? "standing";
+
+    target.save();
+    target.translate(320, 340);
+    target.rotate(rotation);
+    target.scale(factor * flip, factor);
+    target.translate(-320, -340);
+
+    if (style === "flat") {
+      drawSkinPatch(target, image, 8, 8, 8, 8, 245, 210, 150, 150);
+      if (overlay) drawSkinPatch(target, image, 40, 8, 8, 8, 245, 210, 150, 150);
+      target.restore();
       return;
     }
 
-    const torsoW = chibi ? 132 : 118;
-    const torsoH = chibi ? 112 : 175;
-    const torsoX = 320 - torsoW / 2;
-    const torsoY = chibi ? 355 : 325;
-    const limbW = chibi ? 42 : 38;
-    const limbH = chibi ? 95 : 125;
+    const isBust = style === "bust" || style === "3d-bust";
+    const headX = 278;
+    const headY = 165;
+    const headW = style === "drops" ? 112 : 96;
+    const headH = style === "drops" ? 108 : 96;
+    const faceX = headX;
+    const faceY = headY;
+    const faceW = headW;
+    const sideW = 25;
 
-    // Legs sit behind the body.
-    patch(image, 4, 20, 4, 12, torsoX + 8, torsoY + torsoH - 2, limbW, limbH, legSwing);
-    patch(image, 20, 52, 4, 12, torsoX + torsoW - limbW - 8, torsoY + torsoH - 2, limbW, limbH, -legSwing);
+    const swing = pose === "running" ? 0.22 : pose === "walking" ? 0.12 : 0;
 
-    // Arms are drawn behind the torso for a simple block-character silhouette.
-    patch(image, 44, 20, 4, 12, torsoX - limbW + 4, torsoY + 2, limbW, limbH, -armSwing);
-    patch(image, 36, 52, 4, 12, torsoX + torsoW - 4, torsoY + 2, limbW, limbH, armSwing);
+    if (!isBust && style !== "3d-head") {
+      // Legs first, behind the body.
+      drawSide(target, 334, 426, 26, 96, "#292f33");
+      drawSkinPatch(target, image, 20, 52, 4, 12, 309, 426, 26, 96);
 
-    patch(image, 20, 20, 8, 12, torsoX, torsoY, torsoW, torsoH);
-    if ($("overlay").checked) patch(image, 20, 36, 8, 12, torsoX, torsoY, torsoW, torsoH);
+      drawSide(target, 300, 426, 26, 96, "#343739");
+      drawSkinPatch(target, image, 4, 20, 4, 12, 274, 426, 26, 96);
 
-    patch(image, 8, 8, 8, 8, headX, headY, headSize, headSize);
-    if ($("overlay").checked) patch(image, 40, 8, 8, 8, headX, headY, headSize, headSize);
+      // Arms; pose changes their angle slightly.
+      target.save();
+      target.translate(272, 330);
+      target.rotate(-swing);
+      drawSide(target, -2, -2, 24, 106, "#333e46");
+      drawSkinPatch(target, image, 44, 20, 4, 12, -25, -2, 24, 106);
+      target.restore();
 
-    // Drops style gets a bold offset shadow for a sticker-like look.
-    if (style === "drops") {
-      ctx.globalCompositeOperation = "destination-over";
-      ctx.fillStyle = $("border").value;
-      ctx.fillRect(headX - 5, headY - 5, headSize + 10, headSize + 10);
-      ctx.globalCompositeOperation = "source-over";
+      target.save();
+      target.translate(380, 330);
+      target.rotate(swing);
+      drawSide(target, 0, -2, 24, 106, "#303a43");
+      drawSkinPatch(target, image, 36, 52, 4, 12, 0, -2, 24, 106);
+      target.restore();
+
+      // Body front with a darker right side.
+      drawSide(target, 354, 296, sideW, 132, "#303a43");
+      drawSkinPatch(target, image, 28, 20, 4, 12, 354, 296, sideW, 132);
+      drawSkinPatch(target, image, 20, 20, 8, 12, 282, 296, 72, 132);
+
+      if (overlay) {
+        drawSkinPatch(target, image, 20, 36, 8, 12, 282, 296, 72, 132);
+      }
+
+      target.fillStyle = "#68747a";
+      target.fillRect(282, 292, 72, 7);
+      target.strokeStyle = "#263242";
+      target.lineWidth = 3;
+      target.strokeRect(282, 296, 72, 132);
     }
-    ctx.restore();
+
+    if (style !== "3d-body") {
+      // Head cube: front texture plus right-side texture and shaded top plane.
+      drawSide(target, faceX + faceW, faceY, sideW, headH, "#463e3b");
+      drawSkinPatch(target, image, 16, 8, 8, 8, faceX + faceW, faceY, sideW, headH);
+      drawSkinPatch(target, image, 8, 8, 8, 8, faceX, faceY, faceW, headH);
+
+      if (overlay) {
+        drawSkinPatch(target, image, 48, 8, 8, 8, faceX + faceW, faceY, sideW, headH);
+        drawSkinPatch(target, image, 40, 8, 8, 8, faceX, faceY, faceW, headH);
+      }
+
+      target.fillStyle = "#69514a";
+      target.beginPath();
+      target.moveTo(faceX, faceY);
+      target.lineTo(faceX + 14, faceY - 12);
+      target.lineTo(faceX + faceW + sideW, faceY - 12);
+      target.lineTo(faceX + faceW, faceY);
+      target.closePath();
+      target.fill();
+      target.strokeStyle = "#263242";
+      target.lineWidth = 3;
+      target.stroke();
+    }
+
+    target.restore();
   }
 
-  function draw2D() {
-    if (!skinImage) return;
-    const style = $("style").value;
-    if (is3D()) {
-      art.style.display = "none";
-      threeCanvas.style.display = "block";
-      resizeViewer();
-      updateViewer();
-      return;
-    }
-    threeCanvas.style.display = "none";
-    art.style.display = "block";
-
-    ctx.clearRect(0, 0, 640, 640);
-    const crop = $("crop").value;
-    ctx.save();
+  function applyCropClip(target, crop) {
+    target.beginPath();
     if (crop === "circle") {
-      ctx.beginPath(); ctx.arc(320, 320, 312, 0, Math.PI * 2); ctx.clip();
+      target.arc(320, 320, 312, 0, Math.PI * 2);
     } else if (crop === "rounded") {
-      roundedPath(ctx, 8, 8, 624, 624, 60); ctx.clip();
-    }
-    ctx.fillStyle = $("bg").value;
-    ctx.fillRect(0, 0, 640, 640);
-
-    // Simple pixel-art landscape backdrop, without covering the avatar.
-    if (style === "chibi") {
-      ctx.fillStyle = "rgba(255,255,255,.14)";
-      for (let i = 0; i < 8; i++) ctx.fillRect(20 + i * 84, 42, 42, 7);
-      ctx.fillStyle = "rgba(24,58,72,.12)";
-      ctx.fillRect(0, 510, 640, 130);
-      ctx.fillRect(0, 532, 640, 10);
-    }
-
-    const pixel = style === "pixel";
-    if (pixel) {
-      const low = document.createElement("canvas");
-      low.width = 80; low.height = 80;
-      const lc = low.getContext("2d");
-      lc.imageSmoothingEnabled = false;
-      lc.drawImage(art, 0, 0, 640, 640);
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(low, 0, 0, 80, 80, 0, 0, 640, 640);
+      target.roundRect(8, 8, 624, 624, 56);
     } else {
-      ctx.imageSmoothingEnabled = false;
-      drawCharacter(skinImage, ctx, style, Number($("size").value), Number($("rotation").value));
+      target.rect(0, 0, 640, 640);
+    }
+    target.clip();
+  }
+
+  function drawCaptionAndDecoration(target) {
+    if (decorationImage) {
+      target.imageSmoothingEnabled = true;
+      target.drawImage(decorationImage, 505, 22, 90, 90);
     }
 
-    if (decorationImage) {
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(decorationImage, 500, 25, 95, 95);
-    }
     const caption = $("caption").value.trim();
     if (caption) {
-      ctx.font = "bold 32px system-ui,sans-serif";
-      ctx.textAlign = "center";
-      ctx.lineWidth = 7;
-      ctx.strokeStyle = "#102033";
-      ctx.strokeText(caption, 320, 600, 580);
-      ctx.fillStyle = "#fff";
-      ctx.fillText(caption, 320, 600, 580);
+      target.font = "bold 32px system-ui, sans-serif";
+      target.textAlign = "center";
+      target.lineWidth = 7;
+      target.strokeStyle = "#102033";
+      target.strokeText(caption, 320, 606, 580);
+      target.fillStyle = "#fff";
+      target.fillText(caption, 320, 606, 580);
     }
-    ctx.restore();
-
-    const width = Number($("outlineWidth").value);
-    if (width > 0) {
-      ctx.save();
-      ctx.strokeStyle = $("border").value;
-      ctx.lineWidth = width;
-      if (crop === "circle") {
-        ctx.beginPath(); ctx.arc(320, 320, 312 - width / 2, 0, Math.PI * 2); ctx.stroke();
-      } else if (crop === "rounded") {
-        roundedPath(ctx, 8 + width / 2, 8 + width / 2, 624 - width, 624 - width, 60);
-        ctx.stroke();
-      } else {
-        ctx.strokeRect(width / 2, width / 2, 640 - width, 640 - width);
-      }
-      ctx.restore();
-    }
-    ctx.imageSmoothingEnabled = true;
   }
 
-  function renderForExport(size) {
-    const out = document.createElement("canvas");
-    out.width = size; out.height = size;
-    const c = out.getContext("2d");
-    c.imageSmoothingEnabled = $("style").value === "pixel";
-    c.drawImage(is3D() ? threeCanvas : art, 0, 0, size, size);
-    if (is3D()) {
-      const width = Number($("outlineWidth").value) * size / 640;
-      c.strokeStyle = $("border").value;
-      c.lineWidth = width;
-      c.strokeRect(width / 2, width / 2, size - width, size - width);
+  function drawOutline(target) {
+    const width = Number($("outlineWidth").value);
+    if (width <= 0) return;
+
+    target.save();
+    target.strokeStyle = $("border").value;
+    target.lineWidth = width;
+
+    const crop = $("crop").value;
+    if (crop === "circle") {
+      target.beginPath();
+      target.arc(320, 320, 312 - width / 2, 0, Math.PI * 2);
+      target.stroke();
+    } else if (crop === "rounded") {
+      target.beginPath();
+      target.roundRect(8 + width / 2, 8 + width / 2, 624 - width, 624 - width, 56);
+      target.stroke();
+    } else {
+      target.strokeRect(width / 2, width / 2, 640 - width, 640 - width);
+    }
+    target.restore();
+  }
+
+  function render2D() {
+    if (!skinImage) return;
+
+    const style = $("style").value;
+    const scene = document.createElement("canvas");
+    scene.width = scene.height = SIZE;
+    const sceneCtx = scene.getContext("2d");
+    const crop = $("crop").value;
+
+    sceneCtx.clearRect(0, 0, SIZE, SIZE);
+    sceneCtx.save();
+    applyCropClip(sceneCtx, crop);
+    sceneCtx.fillStyle = $("bg").value;
+    sceneCtx.fillRect(0, 0, SIZE, SIZE);
+
+    if (style === "live") drawPixelScene(sceneCtx);
+
+    drawAvatar2D(sceneCtx, skinImage, style, {
+      size: Number($("size").value),
+      rotation: Number($("rotation").value),
+      flip: $("flip").checked,
+      overlay: $("overlay").checked,
+      pose: $("pose").value
+    });
+    sceneCtx.restore();
+
+    artCtx.clearRect(0, 0, SIZE, SIZE);
+    artCtx.imageSmoothingEnabled = style !== "pixel";
+
+    if (style === "pixel") {
+      const tiny = document.createElement("canvas");
+      tiny.width = tiny.height = 80;
+      const tinyCtx = tiny.getContext("2d");
+      tinyCtx.imageSmoothingEnabled = false;
+      tinyCtx.drawImage(scene, 0, 0, 80, 80);
+      artCtx.imageSmoothingEnabled = false;
+      artCtx.drawImage(tiny, 0, 0, 80, 80, 0, 0, SIZE, SIZE);
+    } else {
+      artCtx.drawImage(scene, 0, 0);
+    }
+
+    artCtx.save();
+    applyCropClip(artCtx, crop);
+    drawCaptionAndDecoration(artCtx);
+    artCtx.restore();
+    drawOutline(artCtx);
+  }
+
+  function renderPreview() {
+    if (!skinImage) return;
+
+    if (is3DStyle()) {
+      art.style.display = "none";
+      threeCanvas.style.display = "block";
+      resize3DViewer();
+      update3DViewer();
+      return;
+    }
+
+    threeCanvas.style.display = "none";
+    art.style.display = "block";
+    render2D();
+  }
+
+  function makeExportCanvas(size) {
+    const output = document.createElement("canvas");
+    output.width = output.height = size;
+    const outCtx = output.getContext("2d");
+    outCtx.imageSmoothingEnabled = $("style").value !== "pixel";
+
+    if (is3DStyle()) {
+      outCtx.fillStyle = $("bg").value;
+      outCtx.fillRect(0, 0, size, size);
+
+      outCtx.save();
+      const crop = $("crop").value;
+      const margin = size * 0.0125;
+      outCtx.beginPath();
+      if (crop === "circle") {
+        outCtx.arc(size / 2, size / 2, size * .4875, 0, Math.PI * 2);
+      } else if (crop === "rounded") {
+        outCtx.roundRect(margin, margin, size - margin * 2, size - margin * 2, size * .09);
+      } else {
+        outCtx.rect(0, 0, size, size);
+      }
+      outCtx.clip();
+      outCtx.drawImage(threeCanvas, 0, 0, size, size);
+
       const caption = $("caption").value.trim();
       if (caption) {
-        c.font = `bold ${Math.round(size * .05)}px system-ui`;
-        c.textAlign = "center";
-        c.lineWidth = Math.max(3, size * .01);
-        c.strokeStyle = "#102033";
-        c.strokeText(caption, size / 2, size * .94, size * .9);
-        c.fillStyle = "#fff";
-        c.fillText(caption, size / 2, size * .94, size * .9);
+        outCtx.font = `bold ${Math.round(size * .05)}px system-ui, sans-serif`;
+        outCtx.textAlign = "center";
+        outCtx.lineWidth = Math.max(3, size * .01);
+        outCtx.strokeStyle = "#102033";
+        outCtx.strokeText(caption, size / 2, size * .94, size * .9);
+        outCtx.fillStyle = "#fff";
+        outCtx.fillText(caption, size / 2, size * .94, size * .9);
       }
+      outCtx.restore();
+
+      const width = Number($("outlineWidth").value) * size / 640;
+      if (width > 0) {
+        outCtx.strokeStyle = $("border").value;
+        outCtx.lineWidth = width;
+        outCtx.strokeRect(width / 2, width / 2, size - width, size - width);
+      }
+      return output;
     }
-    return out;
+
+    outCtx.drawImage(art, 0, 0, size, size);
+    return output;
   }
 
   function downloadCanvas(canvas, filename) {
     canvas.toBlob(blob => {
-      if (!blob) return status("Could not create PNG. Try a 2D style or another browser.");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      if (!blob) {
+        setStatus("Could not create the PNG. Try another style or browser.");
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }, "image/png");
   }
 
-  async function downloadGroup() {
+  function drawGroupTile(target, image, x, y, cellSize) {
+    const tile = document.createElement("canvas");
+    tile.width = tile.height = 640;
+    const tileCtx = tile.getContext("2d");
+    tileCtx.fillStyle = $("bg").value;
+    tileCtx.fillRect(0, 0, 640, 640);
+    drawAvatar2D(tileCtx, image, "live", {
+      size: 85,
+      rotation: 0,
+      flip: false,
+      overlay: $("overlay").checked,
+      pose: "standing"
+    });
+    target.drawImage(tile, x, y, cellSize, cellSize);
+  }
+
+  async function downloadGroupPhoto() {
     const files = [...$("groupFiles").files];
-    if (!skinImage && !files.length) return status("Load a skin and/or choose group skin PNGs first.");
-    status("Creating group photo…");
+    if (!skinImage && files.length === 0) {
+      setStatus("Load a skin and/or choose group skin PNGs first.");
+      return;
+    }
+
+    $("groupDownload").disabled = true;
+    setStatus("Creating group photo…");
+
     const images = [];
     if (skinImage) images.push(skinImage);
+
     for (const file of files) {
-      try { images.push(await loadImage(URL.createObjectURL(file))); } catch (_) {}
+      const url = URL.createObjectURL(file);
+      try {
+        images.push(await imageFromURL(url));
+      } catch (_) {
+        // Skip invalid PNGs.
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     }
-    if (!images.length) return status("No valid skin PNGs found.");
+
+    if (!images.length) {
+      $("groupDownload").disabled = false;
+      setStatus("No valid skin PNGs found.");
+      return;
+    }
+
     const grid = $("groupLayout").value === "grid";
-    const cols = grid ? Math.ceil(Math.sqrt(images.length)) : images.length;
-    const rows = Math.ceil(images.length / cols);
+    const columns = grid ? Math.ceil(Math.sqrt(images.length)) : images.length;
+    const rows = Math.ceil(images.length / columns);
     const cell = 320;
-    const out = document.createElement("canvas");
-    out.width = cols * cell; out.height = rows * cell;
-    const c = out.getContext("2d");
-    c.fillStyle = $("bg").value; c.fillRect(0, 0, out.width, out.height);
 
-    // Draw each uploaded skin as its own small 2D avatar.
-    for (let i = 0; i < images.length; i++) {
-      const x = (i % cols) * cell;
-      const y = Math.floor(i / cols) * cell;
-      const mini = document.createElement("canvas");
-      mini.width = mini.height = 640;
-      const oldArt = art;
-      const mc = mini.getContext("2d");
-      mc.imageSmoothingEnabled = false;
-      mc.fillStyle = $("bg").value; mc.fillRect(0, 0, 640, 640);
-      // Draw a chibi using a temporary context and the same skin UV layout.
-      drawGroupCharacter(mc, images[i]);
-      c.drawImage(mini, x, y, cell, cell);
-    }
-    downloadCanvas(out, "duckmc-group.png");
-    status("Group photo downloaded.");
+    const output = document.createElement("canvas");
+    output.width = columns * cell;
+    output.height = rows * cell;
+    const outCtx = output.getContext("2d");
+    outCtx.fillStyle = $("bg").value;
+    outCtx.fillRect(0, 0, output.width, output.height);
+
+    images.forEach((image, index) => {
+      const x = (index % columns) * cell;
+      const y = Math.floor(index / columns) * cell;
+      drawGroupTile(outCtx, image, x, y, cell);
+    });
+
+    downloadCanvas(output, "duckmc-group.png");
+    $("groupDownload").disabled = false;
+    setStatus("Group photo downloaded.");
   }
 
-  function drawGroupCharacter(c, image) {
-    const sc = image.naturalWidth / 64;
-    const p = (sx, sy, sw, sh, x, y, w, h) => {
-      if ((sy + sh) * sc <= image.naturalHeight)
-        c.drawImage(image, sx * sc, sy * sc, sw * sc, sh * sc, x, y, w, h);
-    };
-    p(4,20,4,12,240,400,62,160);
-    p(20,52,4,12,338,400,62,160);
-    p(44,20,4,12,195,300,62,145);
-    p(36,52,4,12,383,300,62,145);
-    p(20,20,8,12,240,300,160,150);
-    p(8,8,8,8,205,90,230,230);
-    if ($("overlay").checked) {
-      p(20,36,8,12,240,300,160,150);
-      p(40,8,8,8,205,90,230,230);
-    }
-  }
+  $("load").addEventListener("click", fetchSkin);
+  $("name").addEventListener("keydown", event => {
+    if (event.key === "Enter") fetchSkin();
+  });
 
-  $("load").addEventListener("click", lookupSkin);
-  $("name").addEventListener("keydown", e => { if (e.key === "Enter") lookupSkin(); });
-  $("skinFile").addEventListener("change", async e => {
-    const file = e.target.files[0];
+  $("skinFile").addEventListener("change", async event => {
+    const file = event.target.files[0];
     if (!file) return;
-    if (file.type !== "image/png") return status("Please choose a PNG skin.");
-    try { await setSkin(file); } catch (_) { status("That PNG could not be read."); }
+    if (file.type !== "image/png") {
+      setStatus("Please choose a PNG skin.");
+      return;
+    }
+    try {
+      await setSkin(file);
+    } catch (_) {
+      setStatus("That PNG could not be read as an image.");
+    }
   });
-  $("decoration").addEventListener("change", async e => {
-    const file = e.target.files[0];
-    if (!file) { decorationImage = null; draw2D(); return; }
-    try { decorationImage = await loadImage(URL.createObjectURL(file)); draw2D(); }
-    catch (_) { status("Could not load the decorative image."); }
+
+  $("decoration").addEventListener("change", async event => {
+    const file = event.target.files[0];
+    if (decorationObjectURL) URL.revokeObjectURL(decorationObjectURL);
+    decorationImage = null;
+    if (!file) {
+      renderPreview();
+      return;
+    }
+    decorationObjectURL = URL.createObjectURL(file);
+    try {
+      decorationImage = await imageFromURL(decorationObjectURL);
+      renderPreview();
+    } catch (_) {
+      setStatus("Could not load the decorative image.");
+    }
   });
-  $("style").addEventListener("change", draw2D);
-  $("pose").addEventListener("change", () => { updateViewer(); draw2D(); });
-  ["bg","border","size","outlineWidth","crop","caption","rotation","overlay","flip","light"]
-    .forEach(id => $(id).addEventListener("input", () => { updateViewer(); draw2D(); }));
-  ["overlay","flip","crop"].forEach(id => $(id).addEventListener("change", () => { updateViewer(); draw2D(); }));
 
   $("download").addEventListener("click", () => {
-    if (!skinImage) return status("Load a username or upload a skin first.");
-    draw2D();
-    downloadCanvas(renderForExport(Number($("exportSize").value)), "duckmc-avatar.png");
+    if (!skinImage) {
+      setStatus("Load a username or upload a skin first.");
+      return;
+    }
+    renderPreview();
+    downloadCanvas(makeExportCanvas(Number($("exportSize").value)), "duckmc-avatar.png");
   });
-  $("groupDownload").addEventListener("click", downloadGroup);
 
-  window.addEventListener("resize", resizeViewer);
-  init3D();
+  $("groupDownload").addEventListener("click", downloadGroupPhoto);
 
-  // Initial sample-free state.
-  ctx.fillStyle = "#172234";
-  ctx.fillRect(0, 0, 640, 640);
-  ctx.fillStyle = "#dceaff";
-  ctx.font = "22px system-ui";
-  ctx.textAlign = "center";
-  ctx.fillText("Load or upload a Minecraft skin", 320, 325);
+  const redrawControls = [
+    "style", "pose", "bg", "border", "size", "light", "outlineWidth",
+    "crop", "overlay", "flip", "rotation", "caption"
+  ];
+
+  redrawControls.forEach(id => {
+    $(id).addEventListener("input", () => {
+      update3DViewer();
+      renderPreview();
+    });
+    $(id).addEventListener("change", () => {
+      update3DViewer();
+      renderPreview();
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    resize3DViewer();
+    renderPreview();
+  });
+
+  init3DViewer();
+
+  // Empty-state preview until a skin is loaded.
+  artCtx.fillStyle = "#172234";
+  artCtx.fillRect(0, 0, SIZE, SIZE);
+  artCtx.fillStyle = "#dceaff";
+  artCtx.font = "22px system-ui, sans-serif";
+  artCtx.textAlign = "center";
+  artCtx.fillText("Load or upload a Minecraft skin", 320, 325);
 })();
 </script>
 </body>
